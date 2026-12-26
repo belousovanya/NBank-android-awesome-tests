@@ -1,4 +1,4 @@
-package models;
+package api.models;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;

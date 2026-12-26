@@ -1,8 +1,8 @@
 package pages;
 
 import io.appium.java_client.AppiumBy;
+import api.models.User;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 
 import static com.codeborne.selenide.Condition.attribute;
 import static com.codeborne.selenide.Condition.enabled;
@@ -10,10 +10,10 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static io.qameta.allure.Allure.step;
 
-public class LoginPage {
+public class LoginPage extends BasePage {
     private static final By LOGIN_TITLE = By.xpath("//android.widget.TextView[@text='Login' and ../@clickable='false']");
-    private static final By USERNAME_INPUT = By.xpath("//android.widget.EditText[@text='Username']");
-    private static final By PASSWORD_INPUT = By.xpath("//android.widget.EditText[@text='Password']");
+    private static final By USERNAME_INPUT = input("Username");
+    private static final By PASSWORD_INPUT = input("Password");
     private static final By LOGIN_BUTTON = AppiumBy.accessibilityId("Login");
 
     public void checkLoginForm() {
@@ -35,14 +35,19 @@ public class LoginPage {
         return this;
     }
 
-    private void enterText(By locator, String text) {
-        WebElement input = $(locator).shouldBe(visible, enabled).toWebElement();
-        input.clear();
-        input.sendKeys(text);
+    public DashboardPage loginAsCustomer(User user) {
+        enterUsername(user.username());
+        enterPassword(user.password());
+        tapLogin();
+        return new DashboardPage().checkLoaded();
     }
 
     public AdminPage clickLoginButton() {
-        step("Tap Login", () -> $(LOGIN_BUTTON).shouldBe(visible, enabled).click());
+        tapLogin();
         return new AdminPage();
+    }
+
+    private void tapLogin() {
+        step("Tap Login", () -> tap(LOGIN_BUTTON));
     }
 }
