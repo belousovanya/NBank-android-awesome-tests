@@ -1,33 +1,29 @@
 package helpers;
 
-import static io.qameta.allure.Allure.step;
-
-import java.io.File;
-
 import config.Config;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import static io.qameta.allure.Allure.step;
+
 public class ScriptHelper {
-    public static void execute(String scriptName) {
-        step("Run script with name: " + scriptName, ()-> {
-            ProcessBuilder processBuilder = new ProcessBuilder("./" + scriptName);
-            processBuilder.directory(new File(System.getProperty("user.dir")));
+    public static boolean execute(String scriptName, String... args) {
+        return step("Run " + scriptName, () -> {
+            List<String> command = new ArrayList<>();
+            command.add("./" + scriptName);
+            command.addAll(List.of(args));
+            ProcessBuilder process = new ProcessBuilder(command).inheritIO();
+            process.environment().put("ANDROID_HOME", Config.getProperty("android.home"));
 
-            Process process = processBuilder.start();
-            int exitCode = process.waitFor();
-
-            if (exitCode != 0) {
-                throw new RuntimeException("Failed to execute script with name: " + scriptName
-                + ", exit code: " + exitCode);
-            } else {
-                System.out.println("✅ Script with name " + scriptName + " executed successfully!");
+            int exitCode = process.start().waitFor();
+            if (exitCode == 10) {
+                return false;
             }
-        });
-    }
-
-    public static void putEnvVariable(String name, String value) {
-        step("Set env variable: " + name + "=" + value, () -> {
-            ProcessBuilder processBuilder = new ProcessBuilder();
-            processBuilder.environment().put(name, value);
+            if (exitCode != 0) {
+                throw new IllegalStateException(scriptName + " failed with exit code " + exitCode);
+            }
+            return true;
         });
     }
 }

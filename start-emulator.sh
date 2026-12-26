@@ -1,10 +1,11 @@
 #!/bin/bash
 
 # Script to start Android emulator
-# Usage: ./start-emulator.sh [AVD_NAME]
+# Usage: ./start-emulator.sh [AVD_NAME] [TEST_PROXY]
 
 # Insert your variables
-export ANDROID_HOME=$HOME/Library/Android/sdk
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
 
 # Colors for output
 RED='\033[0;31m'
@@ -40,6 +41,12 @@ fi
 if adb devices | grep -q "emulator.*device"; then
     echo -e "${YELLOW}⚠️  Emulator is already running${NC}"
     adb devices
+    if [ -n "${2:-}" ]; then
+        echo "Close the running emulator before using the test API proxy."
+        exit 1
+    fi
+    # Leave existing emulators running when the suite finishes.
+    if [ "$#" -ge 2 ]; then exit 10; fi
     exit 0
 fi
 
@@ -57,7 +64,7 @@ fi
 
 # Start the emulator with additional flags to avoid popups
 echo -e "${GREEN}▶️  Starting emulator: $AVD_NAME${NC}"
-"$EMULATOR_PATH" -avd "$AVD_NAME" -no-audio -no-boot-anim -no-snapshot-save -no-snapshot -wipe-data &
+"$EMULATOR_PATH" -avd "$AVD_NAME" -no-audio -no-boot-anim -no-snapshot -read-only >"${TMPDIR:-/tmp}/nbank-emulator.log" 2>&1 &
 
 # Wait for emulator to start
 echo -e "${YELLOW}⏳ Waiting for emulator to start...${NC}"
@@ -103,6 +110,10 @@ if [ "$BOOT_STATUS" != "1" ]; then
 fi
 
 
+if [ -n "${2:-}" ]; then
+    adb -s emulator-5554 shell settings put global http_proxy "$2" || exit 1
+fi
+
 # Install Appium Settings APK
 SETTINGS_APK="$HOME/.appium/node_modules/appium-uiautomator2-driver/node_modules/io.appium.settings/apks/settings_apk-debug.apk"
 
@@ -118,9 +129,9 @@ if [ -f "$SETTINGS_APK" ]; then
 
     echo -e "${GREEN}✅ Appium Settings installed and permissions granted${NC}"
 else
-    echo -e "${RED}❌ Appium Settings APK not found at $SETTINGS_APK${NC}"
+    echo "Appium will install Settings when it starts the driver."
 fi
 
 # Wait additional 5 seconds just to be safe
 echo -e "${YELLOW}⏳ Waiting an extra 5 seconds for stability...${NC}"
-sleep 2
+sleep 5

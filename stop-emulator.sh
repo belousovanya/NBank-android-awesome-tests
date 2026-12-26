@@ -2,6 +2,7 @@
 
 # Script to stop Android emulator
 # Usage: ./stop-emulator.sh
+export PATH="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools:$PATH"
 
 # Colors for output
 RED='\033[0;31m'
