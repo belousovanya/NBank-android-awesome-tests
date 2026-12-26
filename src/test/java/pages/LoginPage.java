@@ -1,7 +1,7 @@
 package pages;
 
 import io.appium.java_client.AppiumBy;
-import models.User;
+import api.models.User;
 import org.openqa.selenium.By;
 
 import static com.codeborne.selenide.Condition.attribute;

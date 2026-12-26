@@ -1,6 +1,6 @@
 package pages;
 
-import models.Account;
+import api.models.Account;
 import org.openqa.selenium.By;
 
 import java.math.BigDecimal;

@@ -28,6 +28,8 @@ public class EmulatorDriver implements WebDriverProvider {
                 .setAutoGrantPermissions(true)
                 .setNoReset(false)
                 .setFullReset(false);
+        // Look for short-lived notifications while the dashboard is still animating.
+        options.setCapability("appium:settings[waitForIdleTimeout]", 500);
 
         String appiumUrl = Config.getProperty("appium.url");
         try {

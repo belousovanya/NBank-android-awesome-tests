@@ -1,7 +1,7 @@
 package pages;
 
 import io.appium.java_client.AppiumBy;
-import models.Account;
+import api.models.Account;
 import org.openqa.selenium.By;
 
 import java.math.BigDecimal;
