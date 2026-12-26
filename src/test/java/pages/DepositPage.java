@@ -1,11 +1,13 @@
 package pages;
 
-import io.appium.java_client.AppiumBy;
 import api.models.Account;
+import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.By;
 
 import java.math.BigDecimal;
 
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$;
 import static io.qameta.allure.Allure.step;
 
 public class DepositPage extends BasePage {
@@ -15,10 +17,16 @@ public class DepositPage extends BasePage {
     private static final By DEPOSIT = AppiumBy.accessibilityId("DEPOSIT");
 
     public DepositPage enterAccount(Account account) {
-        step("Enter account " + account.accountNumber(), () -> {
-            enterText(ACCOUNT_ID, String.valueOf(account.id()));
-            enterText(ACCOUNT_NUMBER, account.accountNumber());
-        });
+        return enterAccountId(account.id()).enterAccountNumber(account.accountNumber());
+    }
+
+    public DepositPage enterAccountId(int id) {
+        step("Enter account ID " + id, () -> enterText(ACCOUNT_ID, String.valueOf(id)));
+        return this;
+    }
+
+    public DepositPage enterAccountNumber(String number) {
+        step("Enter account number " + number, () -> enterText(ACCOUNT_NUMBER, number));
         return this;
     }
 
@@ -28,7 +36,17 @@ public class DepositPage extends BasePage {
     }
 
     public DashboardPage submit() {
-        step("Submit deposit", () -> tap(DEPOSIT));
+        tapDeposit();
         return new DashboardPage();
+    }
+
+    public void submitExpectingError(BankNotification error) {
+        tapDeposit();
+        error.checkVisible();
+        $(DEPOSIT).shouldBe(visible);
+    }
+
+    private void tapDeposit() {
+        step("Submit deposit", () -> tap(DEPOSIT));
     }
 }

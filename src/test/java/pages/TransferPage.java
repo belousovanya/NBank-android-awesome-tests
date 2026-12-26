@@ -6,6 +6,8 @@ import org.openqa.selenium.By;
 import java.math.BigDecimal;
 
 import static com.codeborne.selenide.Condition.attribute;
+import static com.codeborne.selenide.Condition.disabled;
+import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static io.qameta.allure.Allure.step;
 
@@ -27,10 +29,16 @@ public class TransferPage extends BasePage {
     }
 
     public TransferPage enterRecipient(String name, Account account) {
-        step("Enter recipient and account " + account.accountNumber(), () -> {
-            enterText(RECIPIENT_NAME, name);
-            enterText(RECEIVER_ID, String.valueOf(account.id()));
-        });
+        return enterRecipientName(name).enterReceiverId(account.id());
+    }
+
+    public TransferPage enterRecipientName(String name) {
+        step("Enter recipient name " + name, () -> enterText(RECIPIENT_NAME, name));
+        return this;
+    }
+
+    public TransferPage enterReceiverId(int id) {
+        step("Enter receiver account ID " + id, () -> enterText(RECEIVER_ID, String.valueOf(id)));
         return this;
     }
 
@@ -47,8 +55,25 @@ public class TransferPage extends BasePage {
         return this;
     }
 
+    public void checkConfirmationRequired() {
+        step("Check that an unconfirmed transfer cannot be sent", () -> {
+            $(CONFIRM).shouldBe(visible).shouldHave(attribute("checked", "false"));
+            $(SEND).shouldBe(visible, disabled);
+        });
+    }
+
     public DashboardPage submit() {
-        step("Send transfer", () -> tap(SEND));
+        tapSend();
         return new DashboardPage();
+    }
+
+    public void submitExpectingError(BankNotification error) {
+        tapSend();
+        error.checkVisible();
+        $(SEND).shouldBe(visible);
+    }
+
+    private void tapSend() {
+        step("Send transfer", () -> tap(SEND));
     }
 }

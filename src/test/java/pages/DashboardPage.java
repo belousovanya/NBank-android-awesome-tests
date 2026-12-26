@@ -1,6 +1,5 @@
 package pages;
 
-import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.By;
 
 import static com.codeborne.selenide.Condition.visible;
@@ -12,10 +11,7 @@ public class DashboardPage extends BasePage {
     private static final By TRANSFER = By.xpath("//android.widget.TextView[@text='Make a Transfer']");
 
     public DashboardPage checkNotification(BankNotification notification) {
-        String text = "Успешно, " + notification.message();
-        step("Check notification: " + text, () -> {
-            $(AppiumBy.accessibilityId(text)).shouldBe(visible);
-        });
+        notification.checkVisible();
         return this;
     }
 
