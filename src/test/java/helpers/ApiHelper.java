@@ -1,23 +1,28 @@
 package helpers;
 
-import static io.qameta.allure.Allure.step;
-
+import config.Config;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
 import org.apache.http.HttpStatus;
 
-import config.Config;
-import io.restassured.RestAssured;
+import static io.qameta.allure.Allure.step;
+import static io.restassured.RestAssured.given;
 
 public class ApiHelper {
+    static RequestSpecification request() {
+        return given()
+                .baseUri(Config.getProperty("backend.url"))
+                .basePath("/api/v1")
+                .contentType(ContentType.JSON);
+    }
+
+    static RequestSpecification adminRequest() {
+        return request().header("Authorization", "Basic " + Config.getProperty("admin.token"));
+    }
+
     public static void healthCheck() {
         step("Check API health before start testing", () -> {
-            RestAssured.given()
-                    .baseUri(Config.getProperty("backend.url"))
-                    .header("accept", "*/*")
-                    .header("Authorization", "Basic " + Config.getProperty("admin.token"))
-                    .when()
-                    .get("/api/v1/admin/users")
-                    .then()
-                    .assertThat().statusCode(HttpStatus.SC_OK);
+            adminRequest().get("/admin/users").then().statusCode(HttpStatus.SC_OK);
         });
     }
 }
